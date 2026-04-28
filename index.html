@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FA Help Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#082255;--gold:#E8A838;
+  --green:#27AE60;--amber:#F59E0B;--red:#E74C3C;--blue:#2563EB;--purple:#7C3AED;
+  --bg:#F0F4FB;--white:#FFFFFF;
+  --border:#E2E8F0;--border2:#CBD5E1;
+  --text:#1E293B;--text-mid:#475569;--text-light:#94A3B8;
+  --shadow:0 1px 4px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.05);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* TOPBAR */
+.topbar{background:var(--navy);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.logo{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px}
+.logo em{color:var(--gold);font-style:normal}
+.logo span{font-size:11px;font-weight:400;color:rgba(255,255,255,.45);margin-left:4px;letter-spacing:.04em}
+.user-wrap{display:flex;align-items:center;gap:8px}
+.user-label{font-size:11px;color:rgba(255,255,255,.45)}
+.user-select{padding:5px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;min-width:160px}
+.user-select option{background:var(--navy);color:#fff}
+
+/* TABS */
+.tabs-bar{background:var(--navy);display:flex;padding:0 20px;border-top:1px solid rgba(255,255,255,.07)}
+.tab{padding:9px 18px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.4);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab:hover:not(.active){color:rgba(255,255,255,.7)}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;border-radius:8px;font-size:9px;padding:1px 6px;margin-left:6px}
+
+/* PAGES */
+.page{display:none;max-width:920px;margin:0 auto;padding:24px 16px}
+.page.active{display:block}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+@media(max-width:580px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;box-shadow:var(--shadow)}
+.stat-n{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;line-height:1}
+.stat-l{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-light);margin-top:5px}
+
+/* FILTER BAR */
+.filter-bar{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow)}
+.filter-bar select,.filter-bar input[type=text]{padding:6px 10px;border:1.5px solid var(--border);border-radius:7px;font-family:inherit;font-size:12px;color:var(--text);background:white;min-width:120px}
+.filter-bar input[type=text]{min-width:200px;flex:1}
+.filter-bar select:focus,.filter-bar input:focus{outline:none;border-color:var(--navy)}
+.filter-sep{width:1px;height:22px;background:var(--border)}
+
+/* ITEM CARDS */
+.item-card{background:var(--white);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden;transition:box-shadow .15s}
+.item-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.item-card.resolved{opacity:.75;background:#FAFFFE}
+.item-header{padding:14px 16px;cursor:pointer;display:flex;align-items:flex-start;gap:12px}
+.item-header:hover{background:#FAFBFF}
+.chevron{font-size:13px;color:var(--text-light);margin-top:1px;transition:transform .2s;flex-shrink:0}
+.chevron.open{transform:rotate(90deg)}
+.item-body{flex:1;min-width:0}
+.item-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:7px;line-height:1.45}
+.item-subtitle{font-size:11px;color:var(--text-light);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;white-space:nowrap;letter-spacing:.03em}
+.b-open{background:#EFF6FF;color:var(--blue)}
+.b-prog{background:#FFFBEB;color:var(--amber)}
+.b-res{background:#F0FDF4;color:var(--green)}
+.b-prob{background:#FEF2F2;color:var(--red)}
+.b-sugg{background:#F5F3FF;color:var(--purple)}
+.b-prod{background:#F0F4FF;color:#3B4FC8;font-size:9px}
+.item-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.days-badge{font-size:10px;font-weight:700;color:var(--text-light)}
+.resp-count{font-size:10px;color:var(--text-light)}
+
+/* EXPANDED */
+.item-expanded{display:none;padding:0 16px 16px;border-top:1px solid var(--border)}
+.item-expanded.open{display:block}
+.item-description{font-size:13px;color:var(--text-mid);line-height:1.75;white-space:pre-wrap;background:#F8FAFF;border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.responses-section{margin-bottom:14px}
+.responses-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-light);margin-bottom:10px}
+.response-item{padding:10px 12px;background:#F8FAFF;border-radius:8px;margin-bottom:7px;border-left:3px solid var(--border2)}
+.response-item.mine{border-left-color:var(--navy);background:#EFF6FF}
+.response-by{font-size:11px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.response-text{font-size:12px;color:var(--text-mid);line-height:1.6;white-space:pre-wrap}
+.response-ts{font-size:10px;color:var(--text-light);margin-top:3px}
+.resolution-box{background:#F0FDF4;border:1px solid #86EFAC;border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.resolution-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin-bottom:5px}
+.resolution-text{font-size:12px;color:var(--text-mid);line-height:1.6;white-space:pre-wrap}
+.resolution-meta{font-size:10px;color:var(--text-light);margin-top:5px}
+
+/* RESPONSE FORM */
+.response-form{border-top:1px solid var(--border);padding-top:12px;margin-top:4px}
+.response-form textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:12px;color:var(--text);resize:vertical;min-height:72px;line-height:1.6}
+.response-form textarea:focus{outline:none;border-color:var(--navy)}
+.resolve-section{margin-top:10px;display:none}
+.resolve-section.open{display:block}
+.resolve-section textarea{width:100%;padding:9px 12px;border:1.5px solid #86EFAC;border-radius:8px;font-family:inherit;font-size:12px;color:var(--text);resize:vertical;min-height:60px;background:#F0FDF4}
+.resolve-section textarea:focus{outline:none;border-color:var(--green)}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* BUTTONS */
+.btn{padding:9px 20px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover:not(:disabled){background:#0d3275}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover:not(:disabled){background:#1e8449}
+.btn-ghost{background:transparent;color:var(--text-mid);border:1.5px solid var(--border)}
+.btn-ghost:hover:not(:disabled){border-color:var(--navy);color:var(--navy)}
+.btn-amber{background:var(--amber);color:#fff}
+.btn-sm{padding:5px 12px;font-size:11px;border-radius:6px}
+
+/* SUBMIT FORM */
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:var(--shadow)}
+.form-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.form-sub{font-size:12px;color:var(--text-light);margin-bottom:22px;line-height:1.5}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-light);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;color:var(--text);transition:border-color .15s;background:white;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--navy)}
+.field textarea{min-height:120px;line-height:1.7}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:580px){.form-row{grid-template-columns:1fr}}
+.char-count{font-size:10px;color:var(--text-light);text-align:right;margin-top:3px}
+.submit-row{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;max-width:320px;line-height:1.4}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+
+/* LOADING */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:7px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-light)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty-text{font-size:13px;line-height:1.6}
+
+/* LOADING OVERLAY */
+#page-hub .loading-row{text-align:center;padding:32px;font-size:13px;color:var(--text-light)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">FA <em>Help Desk</em> <span>Internal</span></div>
+  <div class="user-wrap">
+    <span class="user-label">Posting as</span>
+    <select class="user-select" id="current-user">
+      <option value="">— Select your name —</option>
+      <optgroup label="Leadership">
+        <option>Animesh Shandilya</option>
+      </optgroup>
+      <optgroup label="CSMs">
+        <option>Vaishali Uniyal</option>
+        <option>Bhawana Malinda</option>
+        <option>Kanika Tandon</option>
+        <option>Hardeep Singh</option>
+      </optgroup>
+      <optgroup label="Account Managers">
+        <option>Swapnil Nawani</option>
+        <option>Vinay Kumar</option>
+        <option>Shivangi Nagarkoti</option>
+        <option>Khushi Mahajan</option>
+        <option>Abhishek Singh Jadaon</option>
+        <option>Hamza</option>
+        <option>Vaishali Mishra</option>
+        <option>Rushikesh</option>
+        <option>Suvarna</option>
+        <option>Manik Bedi</option>
+        <option>Vatsal Khosla</option>
+        <option>Upasana Negi</option>
+        <option>Tushar Rochlani</option>
+        <option>Charit Chopra</option>
+      </optgroup>
+    </select>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <div class="tab active" id="tab-hub" onclick="switchTab('hub')">Hub <span class="tab-badge" id="open-count" style="display:none">0</span></div>
+  <div class="tab" id="tab-submit" onclick="switchTab('submit')">+ Post a Problem / Suggestion</div>
+</div>
+
+<!-- ═══ HUB PAGE ═══ -->
+<div class="page active" id="page-hub">
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="s-total" style="color:var(--navy)">—</div><div class="stat-l">Total</div></div>
+    <div class="stat"><div class="stat-n" id="s-open" style="color:var(--red)">—</div><div class="stat-l">Open</div></div>
+    <div class="stat"><div class="stat-n" id="s-progress" style="color:var(--amber)">—</div><div class="stat-l">In Progress</div></div>
+    <div class="stat"><div class="stat-n" id="s-resolved" style="color:var(--green)">—</div><div class="stat-l">Resolved</div></div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-bar">
+    <input type="text" id="f-search" placeholder="Search problems, suggestions, responses…" oninput="renderHub()">
+    <div class="filter-sep"></div>
+    <select id="f-status" onchange="renderHub()">
+      <option value="">All Status</option>
+      <option value="Open">Open</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Resolved">Resolved</option>
+    </select>
+    <select id="f-type" onchange="renderHub()">
+      <option value="">All Types</option>
+      <option value="Problem">Problems</option>
+      <option value="Suggestion">Suggestions</option>
+    </select>
+    <select id="f-category" onchange="renderHub()">
+      <option value="">All Products</option>
+    </select>
+    <select id="f-posted" onchange="renderHub()">
+      <option value="">All Team</option>
+    </select>
+  </div>
+
+  <!-- LIST -->
+  <div id="hub-list"><div class="loading-row"><div class="spinner" style="border-top-color:var(--navy);border-color:rgba(8,34,85,.2)"></div> Loading…</div></div>
+</div>
+
+<!-- ═══ SUBMIT PAGE ═══ -->
+<div class="page" id="page-submit">
+  <div class="form-card">
+    <div class="form-title">Post a Problem or Suggestion</div>
+    <div class="form-sub">Be specific — the more detail you share, the faster the team can help. Your entry will be visible to the entire CS team.</div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>Type *</label>
+        <select id="f-type-new">
+          <option value="Problem">🔴 Problem — something is broken or blocking</option>
+          <option value="Suggestion">💡 Suggestion — an idea or improvement</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Product / Category *</label>
+        <select id="f-category-new">
+          <option value="">— Select product —</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Title * <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-light)">(one-line summary)</span></label>
+      <input type="text" id="f-title" placeholder="e.g. Beat-O-Meter not loading for Bambino Agro" maxlength="150" oninput="updateCharCount(this,'tc-title',150)">
+      <div class="char-count" id="tc-title">0/150</div>
+    </div>
+
+    <div class="field">
+      <label>Description * <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-light)">(what happened, what was expected, client impact)</span></label>
+      <textarea id="f-description" placeholder="Describe the problem or suggestion in detail. Include client name, steps to reproduce, screenshots description, or any other relevant context…" oninput="updateCharCount(this,'tc-desc',2000)" maxlength="2000"></textarea>
+      <div class="char-count" id="tc-desc">0/2000</div>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+      <button class="btn btn-navy" id="submit-btn" onclick="submitItem()">
+        Post to Hub →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// CONFIG — paste your Apps Script deployment URL here
+// ════════════════════════════════════════════════════════════════
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby6dGWJRVBifytPPLJfAAAb77f3xehN5Ps0a1sk6xwxARapncXxUuJQAiAXc5IUuyzP/exec';
+
+// ════════════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════════════
+const PRODUCTS = [
+  'SFA — NS App','SFA — Flutter App','Surveys','Primary Order Taking',
+  'Schemes','Secondary Order Taking','Standard Reports','Flexible Reports',
+  'QuickViz','New Dashboard','Bulk Upload','Asset Management','Beat-O-Meter',
+  'Gamification','Incentive Module','Retailer App','Manager App','Live Map',
+  'Analytics Studio','DMS','Mobile DMS','DMS Schemes','DMS Reports',
+  'DMS Claims','DMS Returns','Modern Trade','Workozy','Apparel View',
+  'Engage','Micromarkets','Nova','Route Optimisation','Product Recommendation',
+  'Expense Management','Others'
+];
+
+const TEAM = [
+  'Animesh Shandilya',
+  'Vaishali Uniyal','Bhawana Malinda','Kanika Tandon','Hardeep Singh',
+  'Swapnil Nawani','Vinay Kumar','Shivangi Nagarkoti','Khushi Mahajan',
+  'Abhishek Singh Jadaon','Hamza','Vaishali Mishra','Rushikesh','Suvarna',
+  'Manik Bedi','Vatsal Khosla','Upasana Negi','Tushar Rochlani','Charit Chopra'
+];
+
+let allItems = [];
+let expandedId = null;
+
+// ════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════
+window.onload = () => {
+  populateDropdowns();
+  loadUser();
+  fetchItems();
+  document.getElementById('current-user').addEventListener('change', e => {
+    localStorage.setItem('fa_hd_user', e.target.value);
+  });
+};
+
+function populateDropdowns() {
+  const catNew = document.getElementById('f-category-new');
+  const catFilter = document.getElementById('f-category');
+  const postedFilter = document.getElementById('f-posted');
+  PRODUCTS.forEach(p => {
+    catNew.innerHTML += `<option value="${p}">${p}</option>`;
+    catFilter.innerHTML += `<option value="${p}">${p}</option>`;
+  });
+  TEAM.forEach(t => {
+    postedFilter.innerHTML += `<option value="${t}">${t}</option>`;
+  });
+}
+
+function loadUser() {
+  const saved = localStorage.getItem('fa_hd_user');
+  if (saved) document.getElementById('current-user').value = saved;
+}
+
+function getUser() {
+  return document.getElementById('current-user').value;
+}
+
+// ════════════════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('page-' + tab).classList.add('active');
+}
+
+// ════════════════════════════════════════════════════════════════
+// FETCH
+// ════════════════════════════════════════════════════════════════
+async function fetchItems() {
+  try {
+    const r = await fetch(SCRIPT_URL + '?type=hd_fetch');
+    const d = await r.json();
+    if (d.success) {
+      allItems = d.items;
+      updateStats();
+      renderHub();
+      updateOpenBadge();
+    } else {
+      showList('<div class="empty-state"><div class="empty-icon">⚠</div><div class="empty-text">Could not load data.<br>Check your Apps Script URL.</div></div>');
+    }
+  } catch(e) {
+    showList('<div class="empty-state"><div class="empty-icon">⚠</div><div class="empty-text">Connection error.<br>' + e.message + '</div></div>');
+  }
+}
+
+function updateOpenBadge() {
+  const open = allItems.filter(i => i['Status'] !== 'Resolved').length;
+  const badge = document.getElementById('open-count');
+  badge.textContent = open;
+  badge.style.display = open > 0 ? '' : 'none';
+}
+
+function updateStats() {
+  const total    = allItems.length;
+  const open     = allItems.filter(i => i['Status'] === 'Open').length;
+  const progress = allItems.filter(i => i['Status'] === 'In Progress').length;
+  const resolved = allItems.filter(i => i['Status'] === 'Resolved').length;
+  document.getElementById('s-total').textContent    = total;
+  document.getElementById('s-open').textContent     = open;
+  document.getElementById('s-progress').textContent = progress;
+  document.getElementById('s-resolved').textContent = resolved;
+}
+
+function showList(html) {
+  document.getElementById('hub-list').innerHTML = html;
+}
+
+// ════════════════════════════════════════════════════════════════
+// SEARCH (fuzzy)
+// ════════════════════════════════════════════════════════════════
+function fuzzyMatch(text, query) {
+  if (!query) return true;
+  const t = text.toLowerCase();
+  const q = query.toLowerCase().trim();
+  // Exact substring first
+  if (t.includes(q)) return true;
+  // Word-level: all query words must appear somewhere
+  const words = q.split(/\s+/).filter(Boolean);
+  return words.every(w => t.includes(w));
+}
+
+function itemSearchText(item) {
+  const resps = (item['Responses'] || []).map(r => r.text + ' ' + r.by).join(' ');
+  return [
+    item['Title'], item['Description'], item['Category'],
+    item['Posted By'], item['Resolution'], resps
+  ].join(' ');
+}
+
+// ════════════════════════════════════════════════════════════════
+// RENDER HUB
+// ════════════════════════════════════════════════════════════════
+function renderHub() {
+  const query    = document.getElementById('f-search').value.trim();
+  const status   = document.getElementById('f-status').value;
+  const type     = document.getElementById('f-type').value;
+  const category = document.getElementById('f-category').value;
+  const posted   = document.getElementById('f-posted').value;
+
+  let items = allItems.filter(item => {
+    if (status   && item['Status']    !== status)   return false;
+    if (type     && item['Type']      !== type)     return false;
+    if (category && item['Category']  !== category) return false;
+    if (posted   && item['Posted By'] !== posted)   return false;
+    if (query    && !fuzzyMatch(itemSearchText(item), query)) return false;
+    return true;
+  });
+
+  if (!items.length) {
+    showList(`<div class="empty-state"><div class="empty-icon">${query ? '🔍' : '✅'}</div><div class="empty-text">${query ? 'No results for "'+escHtml(query)+'"' : 'Nothing here yet — be the first to post!'}</div></div>`);
+    return;
+  }
+
+  showList(items.map(item => renderItemCard(item)).join(''));
+}
+
+function renderItemCard(item) {
+  const id       = item['ID'];
+  const status   = item['Status'] || 'Open';
+  const type     = item['Type'] || 'Problem';
+  const resps    = item['Responses'] || [];
+  const resolved = status === 'Resolved';
+  const days     = daysSince(item['Timestamp']);
+  const isExp    = expandedId === id;
+  const me       = getUser();
+
+  const statusBadge = status === 'Open'        ? '<span class="badge b-open">Open</span>'
+                    : status === 'In Progress'  ? '<span class="badge b-prog">In Progress</span>'
+                    :                             '<span class="badge b-res">✓ Resolved</span>';
+  const typeBadge   = type === 'Problem'
+    ? '<span class="badge b-prob">🔴 Problem</span>'
+    : '<span class="badge b-sugg">💡 Suggestion</span>';
+
+  let expandedHTML = '';
+  if (isExp) {
+    // Responses
+    let respsHtml = '';
+    if (resps.length) {
+      respsHtml = resps.map(r => `
+        <div class="response-item${r.by===me?' mine':''}">
+          <div class="response-by">${escHtml(r.by||'Unknown')}</div>
+          <div class="response-text">${escHtml(r.text)}</div>
+          <div class="response-ts">${formatTs(r.ts)}</div>
+        </div>`).join('');
+    } else {
+      respsHtml = '<div style="font-size:12px;color:var(--text-light);padding:8px 0">No responses yet — be the first to help.</div>';
+    }
+
+    // Resolution box
+    const resolutionHtml = resolved ? `
+      <div class="resolution-box">
+        <div class="resolution-label">✓ Resolution</div>
+        <div class="resolution-text">${escHtml(item['Resolution']||'Marked as resolved.')}</div>
+        <div class="resolution-meta">Resolved by ${escHtml(item['Resolved By']||'—')} · ${formatTs(item['Resolved At'])}</div>
+      </div>` : '';
+
+    // Action buttons
+    const resolveToggleBtn = !resolved
+      ? `<button class="btn btn-ghost btn-sm" onclick="toggleResolveForm('${id}')">Mark Resolved</button>`
+      : `<button class="btn btn-ghost btn-sm" onclick="reopenItem('${id}')">Re-open</button>`;
+
+    expandedHTML = `
+      <div class="item-expanded open" id="exp-${id}">
+        <div style="margin-top:12px">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-light);margin-bottom:6px">Description</div>
+          <div class="item-description">${escHtml(item['Description']||'')}</div>
+        </div>
+        ${resolutionHtml}
+        <div class="responses-section">
+          <div class="responses-title">Responses (${resps.length})</div>
+          ${respsHtml}
+        </div>
+        <div class="response-form" id="rform-${id}">
+          <textarea id="rtxt-${id}" placeholder="Add your response, workaround, or context…"></textarea>
+          <div class="resolve-section" id="rsect-${id}">
+            <div style="font-size:11px;font-weight:600;color:var(--green);margin-bottom:5px">Resolution summary (what fixed it?)</div>
+            <textarea id="rtxt-res-${id}" placeholder="Describe what solved the problem so the team can reference it later…"></textarea>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-navy btn-sm" onclick="postResponse('${id}')">Post Response</button>
+            ${resolveToggleBtn}
+            ${resolved ? '' : `<button class="btn btn-green btn-sm" id="rbtn-res-${id}" onclick="markResolved('${id}')" style="display:none">✓ Confirm Resolved</button>`}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="item-card${resolved?' resolved':''}" id="card-${id}">
+      <div class="item-header" onclick="toggleExpand('${id}')">
+        <div class="chevron${isExp?' open':''}">›</div>
+        <div class="item-body">
+          <div class="item-title">${escHtml(item['Title']||'(no title)')}</div>
+          <div class="item-subtitle">
+            ${statusBadge} ${typeBadge}
+            <span class="badge b-prod">${escHtml(item['Category']||'—')}</span>
+            <span>by ${escHtml(item['Posted By']||'—')}</span>
+          </div>
+        </div>
+        <div class="item-right">
+          <div class="days-badge">${days===0?'today':days+'d ago'}</div>
+          <div class="resp-count">${resps.length} response${resps.length!==1?'s':''}</div>
+        </div>
+      </div>
+      ${expandedHTML}
+    </div>`;
+}
+
+function toggleExpand(id) {
+  expandedId = expandedId === id ? null : id;
+  renderHub();
+  if (expandedId) {
+    setTimeout(() => {
+      const el = document.getElementById('card-' + id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// POST RESPONSE
+// ════════════════════════════════════════════════════════════════
+async function postResponse(id) {
+  const me = getUser();
+  if (!me) { showToast('Select your name first', 'error'); return; }
+  const txt = (document.getElementById('rtxt-' + id)?.value || '').trim();
+  if (!txt) { showToast('Response cannot be empty', 'error'); return; }
+
+  const btn = event.target;
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Posting…';
+
+  try {
+    const r = await postData({ type: 'hd_respond', id, by: me, text: txt });
+    if (r.success) {
+      await fetchItems();
+      expandedId = id;
+      renderHub();
+      showToast('Response posted ✓', 'success');
+    } else {
+      showToast(r.message || 'Failed', 'error');
+    }
+  } catch(e) { showToast('Connection error', 'error'); }
+  btn.disabled = false; btn.textContent = 'Post Response';
+}
+
+// ════════════════════════════════════════════════════════════════
+// RESOLVE / REOPEN
+// ════════════════════════════════════════════════════════════════
+function toggleResolveForm(id) {
+  const sect = document.getElementById('rsect-' + id);
+  const btn  = document.getElementById('rbtn-res-' + id);
+  if (sect) sect.classList.toggle('open');
+  if (btn)  btn.style.display = sect?.classList.contains('open') ? '' : 'none';
+}
+
+async function markResolved(id) {
+  const me = getUser();
+  if (!me) { showToast('Select your name first', 'error'); return; }
+  const resolution = (document.getElementById('rtxt-res-' + id)?.value || '').trim();
+
+  const btn = event.target;
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Resolving…';
+
+  try {
+    const r = await postData({ type: 'hd_resolve', id, resolvedBy: me, resolution });
+    if (r.success) {
+      await fetchItems();
+      expandedId = null;
+      renderHub();
+      showToast('Marked as resolved ✓', 'success');
+    } else {
+      showToast(r.message || 'Failed', 'error');
+    }
+  } catch(e) { showToast('Connection error', 'error'); }
+  btn.disabled = false;
+}
+
+async function reopenItem(id) {
+  const me = getUser();
+  if (!me) { showToast('Select your name first', 'error'); return; }
+  if (!confirm('Re-open this item?')) return;
+
+  try {
+    const r = await postData({ type: 'hd_reopen', id });
+    if (r.success) {
+      await fetchItems();
+      expandedId = id;
+      renderHub();
+      showToast('Re-opened', 'success');
+    }
+  } catch(e) { showToast('Connection error', 'error'); }
+}
+
+// ════════════════════════════════════════════════════════════════
+// SUBMIT NEW ITEM
+// ════════════════════════════════════════════════════════════════
+async function submitItem() {
+  const me       = getUser();
+  const itemType = document.getElementById('f-type-new').value;
+  const category = document.getElementById('f-category-new').value;
+  const title    = document.getElementById('f-title').value.trim();
+  const desc     = document.getElementById('f-description').value.trim();
+
+  if (!me)       { showToast('Select your name at the top first', 'error'); return; }
+  if (!category) { showToast('Select a product category', 'error'); return; }
+  if (!title)    { showToast('Add a title', 'error'); return; }
+  if (!desc)     { showToast('Add a description', 'error'); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Posting…';
+
+  try {
+    const r = await postData({ type:'hd_submit', postedBy:me, itemType, category, title, description:desc });
+    if (r.success) {
+      clearForm();
+      await fetchItems();
+      switchTab('hub');
+      showToast('Posted successfully ✓', 'success');
+      // Expand the new item
+      const newest = allItems[0];
+      if (newest) { expandedId = newest['ID']; renderHub(); }
+    } else {
+      showToast(r.message || 'Failed to post', 'error');
+    }
+  } catch(e) { showToast('Connection error: ' + e.message, 'error'); }
+
+  btn.disabled = false;
+  btn.textContent = 'Post to Hub →';
+}
+
+function clearForm() {
+  ['f-title','f-description'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('f-category-new').value = '';
+  updateCharCount(document.getElementById('f-title'), 'tc-title', 150);
+  updateCharCount(document.getElementById('f-description'), 'tc-desc', 2000);
+}
+
+// ════════════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════════════
+async function postData(payload) {
+  const r = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+  return r.json();
+}
+
+function escHtml(str) {
+  return String(str || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function daysSince(ts) {
+  if (!ts) return 0;
+  const d = new Date(ts);
+  if (isNaN(d)) return 0;
+  return Math.floor((Date.now() - d.getTime()) / 86400000);
+}
+
+function formatTs(ts) {
+  if (!ts) return '—';
+  try {
+    return new Date(ts).toLocaleDateString('en-IN', {
+      day:'numeric', month:'short', year:'numeric',
+      hour:'2-digit', minute:'2-digit'
+    });
+  } catch(e) { return ts; }
+}
+
+function updateCharCount(el, countId, max) {
+  const cnt = document.getElementById(countId);
+  if (cnt) cnt.textContent = (el?.value?.length||0) + '/' + max;
+}
+
+let toastTimer;
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' '+type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
